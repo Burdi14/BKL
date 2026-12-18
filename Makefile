@@ -47,10 +47,18 @@ default:
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) $(KBUILD_RUSTFLAGS)
 	$(stage_artifacts)
 
+build: default
+
+insmod: default
+	sudo insmod $(TARGET_DIR)/$(MODULE_BASENAME).ko
+
+rmmod:
+	sudo rmmod $(MODULE_BASENAME)
+
 modules_install: default
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) modules_install $(KBUILD_RUSTFLAGS)
 
 clean:
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) clean $(KBUILD_RUSTFLAGS)
 	@rm -rf $(TARGET_DIR)
-.PHONY: default bindings modules_install clean
+.PHONY: default build insmod rmmod bindings modules_install clean
