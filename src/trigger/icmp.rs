@@ -9,9 +9,10 @@ use kernel::prelude::*;
 // pub const PROC_NAME: &str = "[kworker/0:1]";
 
 pub fn install() -> Result<()> {
-    todo!()
+    todo!();
+    Ok(())
 }
 
 pub fn remove() {
-    todo!()
+    todo!();
 }

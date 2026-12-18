@@ -1,4 +1,3 @@
-
 #![allow(dead_code)]
 
 #[path = "src/bindings_raw.rs"]
@@ -21,7 +20,8 @@ pub mod trigger;
 
 #[path = "src/stealth/mod.rs"]
 pub mod stealth;
-
+ 
+use kernel::c_str;
 use kernel::prelude::*;
 
 module! {
@@ -36,11 +36,10 @@ struct BKLmodule;
 
 impl kernel::Module for BKLmodule {
     fn init(_module: &'static ThisModule) -> Result<Self> {
-        pr_info!("bkl: init\n");
+        pr_info!("init\n");
 
-        //kallsyms::init()?;
-        // trigger::install()?;
-
+        kallsyms::init()?;
+        kallsyms::check()?;
         Ok(BKLmodule)
     }
 }
@@ -48,6 +47,6 @@ impl kernel::Module for BKLmodule {
 impl Drop for BKLmodule {
     fn drop(&mut self) {
         //trigger::remove();
-        pr_info!("bkl: exit\n");
+        pr_info!("exit\n");
     }
 }

@@ -9,7 +9,7 @@ TARGET_DIR ?= $(CURDIR)/build/$(ARCH)/$(KERNEL_RELEASE)
 RUSTUP_TOOLCHAIN ?=
 RUST_MIN_TOOLCHAIN := $(shell [ -x "$(KDIR)/scripts/min-tool-version.sh" ] && "$(KDIR)/scripts/min-tool-version.sh" rustc)
 RUST_TOOLCHAIN := $(if $(RUSTUP_TOOLCHAIN),$(RUSTUP_TOOLCHAIN),$(RUST_MIN_TOOLCHAIN))
-MODULE_RUSTFLAGS_EXTRA :=
+MODULE_RUSTFLAGS_EXTRA := -Awarnings
 ifneq ($(findstring /usr/src/linux-headers-,$(KDIR)),)
 MODULE_RUSTFLAGS_EXTRA += --cfg kernel_module_authors_plural
 endif
