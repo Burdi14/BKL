@@ -1,0 +1,44 @@
+# Custom
+_notes.md
+build/
+
+# Rust / Cargo artifacts
+/target/
+**/*.rs.bk
+rustc-ice-*.txt
+
+# Linux Kernel Build (Kbuild) artifacts
+*.o
+*.o.*
+*.ko
+*.ko.*
+*.mod
+*.mod.*
+*.mod.c
+*.a
+*.so
+*.symvers
+*.order
+*.cmd
+*.dwo
+*.lst
+*.tmp
+*.bak
+*.swp
+*~
+
+# Kernel build directories and metadata
+.tmp_versions/
+.cache.mk
+modules.order
+Module.symvers
+Module.markers
+
+# Rust-for-Linux / Bindgen / Rust-Analyzer generated files
+rust-project.json
+bindings_generated.rs
+uapi_generated.rs
+
+# Editor / IDE files
+.vscode/
+.idea/

@@ -1,0 +1,53 @@
+
+#![allow(dead_code)]
+
+#[path = "src/bindings_raw.rs"]
+pub mod raw;
+
+#[path = "src/kallsyms.rs"]
+pub mod kallsyms;
+
+#[path = "src/hook.rs"]
+pub mod hook;
+
+#[path = "src/cred.rs"]
+pub mod cred;
+
+#[path = "src/state.rs"]
+pub mod state;
+
+#[path = "src/trigger/mod.rs"]
+pub mod trigger;
+
+#[path = "src/stealth/mod.rs"]
+pub mod stealth;
+
+use kernel::prelude::*;
+
+module! {
+    type: BKLmodule,
+    name: "bkl",
+    author: "burdi14",
+    description: "_",
+    license: "GPL",
+}
+
+struct BKLmodule;
+
+impl kernel::Module for BKLmodule {
+    fn init(_module: &'static ThisModule) -> Result<Self> {
+        pr_info!("bkl: init\n");
+
+        //kallsyms::init()?;
+        // trigger::install()?;
+
+        Ok(BKLmodule)
+    }
+}
+
+impl Drop for BKLmodule {
+    fn drop(&mut self) {
+        //trigger::remove();
+        pr_info!("bkl: exit\n");
+    }
+}
