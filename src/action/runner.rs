@@ -16,7 +16,7 @@ const UMH_NO_WAIT: c_int = 0;
 const ARRAYS_SIZE: usize = 64;
 const MAX_CMD: usize = 2048;
 
-const PATH: &[u8] = b"/bin/bash\0";
+const PATH: &[u8] = b"/bin/sh\0";
 const ARG_C: &[u8] = b"-c\0";
 const ENV_HOME: &[u8] = b"HOME=/\0";
 const ENV_PATH: &[u8] = b"PATH=/sbin:/bin:/usr/sbin:/usr/bin\0";

