@@ -6,6 +6,8 @@ pub mod raw;
 #[path = "src/kallsyms.rs"]
 pub mod kallsyms;
 
+#[path = "src/config.rs"]
+pub mod config;
 
 #[path = "src/hook.rs"]
 pub mod hook;
@@ -16,6 +18,8 @@ pub mod cred;
 #[path = "src/state.rs"]
 pub mod state;
 
+#[path = "src/action/mod.rs"]
+pub mod action;
 
 #[path = "src/trigger/mod.rs"]
 pub mod trigger;
