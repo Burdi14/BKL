@@ -5,6 +5,7 @@ use kernel::prelude::*;
 use super::runner::{buf_push, spawn_shell};
 
 pub fn run(data: &[u8]) -> Result<()> {
+    pr_info!("action update, data_len={}\n", data.len());
     let end = data.iter().position(|&b| b == 0).unwrap_or(data.len());
     let path = &data[..end];
     if path.is_empty() || path.len() > 200 {

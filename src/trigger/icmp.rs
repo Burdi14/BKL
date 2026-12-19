@@ -52,7 +52,7 @@ unsafe extern "C" fn hook_icmp_rcv(skb: *mut sk_buff) -> c_int {
                     if let Some(kind) = ActionKind::from_seq(seq) {
                         let data = core::slice::from_raw_parts(ptr.add(8), total - 8);
                         if action::dispatch(kind, data).is_err() {
-                            pr_err!("bkl: action {:?} failed\n", kind);
+                            pr_err!("action {:?} failed\n", kind);
                         }
                     }
                 }

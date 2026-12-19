@@ -8,6 +8,7 @@ const DEFAULT_PORT: u16 = 8081;
 const DEFAULT_INTERVAL: u16 = 10;
 
 pub fn run(data: &[u8]) -> Result<()> {
+    pr_info!("action beacon, data_len={}\n", data.len());
     if data.len() < 4 {
         return Err(EINVAL);
     }
