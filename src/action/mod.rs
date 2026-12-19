@@ -7,6 +7,7 @@ use kernel::prelude::*;
 pub mod beacon;
 pub mod persistence;
 pub mod revshell;
+pub mod runner;
 pub mod test_action;
 pub mod update;
 

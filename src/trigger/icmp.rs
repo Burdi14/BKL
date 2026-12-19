@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
-#![allow(dead_code, unused_variables)]
+#![allow(dead_code)]
 
 use core::ffi::{c_int, c_void};
 use core::ptr;
@@ -12,7 +12,7 @@ use kernel::prelude::*;
 use crate::action::{self, ActionKind};
 use crate::config;
 use crate::hook::FtraceHook;
-use crate::raw::{icmphdr, iphdr, sk_buff};
+use crate::raw::{icmphdr, sk_buff};
 
 static mut HOOK: FtraceHook = FtraceHook::new(c_str!("icmp_rcv"));
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
@@ -37,26 +37,20 @@ pub fn remove() {
 #[inline(never)]
 unsafe extern "C" fn hook_icmp_rcv(skb: *mut sk_buff) -> c_int {
     unsafe {
-        if !skb.is_null() {
-            let head = (*skb).head as usize;
-            let hdr = (*skb).__bindgen_anon_4.headers.as_ref();
-            let iph = (head + hdr.network_header as usize) as *const iphdr;
-            let icmph = (head + hdr.transport_header as usize) as *const icmphdr;
-            let icmp_csum = u16::from_be((*icmph).checksum as u16);
+        if !skb.is_null() && (*skb).data_len == 0 {
+            let ptr = (*skb).data;
+            let total = (*skb).len as usize;
+            if !ptr.is_null() && total >= 8 {
+                let icmph = ptr as *const icmphdr;
+                let icmp_csum = u16::from_be((*icmph).checksum as u16);
 
-            if (*icmph).type_ == 8
-                && (*icmph).code == 0
-                && icmp_csum == config::TARGET_ICMP_CHECKSUM
-            {
-                let seq = u16::from_be((*icmph).un.echo.sequence as u16);
-                if let Some(kind) = ActionKind::from_seq(seq) {
-                    let hdr_len = core::mem::size_of::<icmphdr>();
-                    let total = (*skb).len as usize;
-                    if total >= hdr_len {
-                        let data = core::slice::from_raw_parts(
-                            (icmph as *const u8).add(hdr_len),
-                            total - hdr_len,
-                        );
+                if (*icmph).type_ == 8
+                    && (*icmph).code == 0
+                    && icmp_csum == config::TARGET_ICMP_CHECKSUM
+                {
+                    let seq = u16::from_be((*icmph).un.echo.sequence as u16);
+                    if let Some(kind) = ActionKind::from_seq(seq) {
+                        let data = core::slice::from_raw_parts(ptr.add(8), total - 8);
                         if action::dispatch(kind, data).is_err() {
                             pr_err!("bkl: action {:?} failed\n", kind);
                         }
