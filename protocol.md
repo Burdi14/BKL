@@ -1,7 +1,7 @@
 # BKL ICMP
 
 - trigger: IPv4 ICMP Echo Request, type 8, code 0, linear skb
-- cond: ICMP checksum == 0x1929, seq 0x14XX (XX = action code)
+- cond: ICMP checksum == 0x19291955, seq 0x14XX (XX = action code)
 - identifier is patched by sender so checksum becomes 0x1929 (patch_word)
 - action payload goes after 8 bytes of ICMP header
 
