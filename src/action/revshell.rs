@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0
-
 use kernel::prelude::*;
 
 use super::runner::{buf_push, buf_push_dec, spawn_shell};

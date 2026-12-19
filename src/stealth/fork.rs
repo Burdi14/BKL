@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0
-
 #![allow(dead_code)]
 
 use core::ffi::{c_int, c_uint, c_void};

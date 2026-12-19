@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0
-
 #![allow(dead_code, unused_variables)]
 
 use kernel::prelude::*;

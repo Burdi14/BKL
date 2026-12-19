@@ -1,8 +1,7 @@
-// SPDX-License-Identifier: GPL-2.0
-
 use kernel::prelude::*;
 
-pub fn run(data: &[u8]) -> Result<()> {
-    pr_info!("action test_action, data_len={}\n", data.len());
+#[allow(unreachable_code)]
+pub fn run(_data: &[u8]) -> Result<()> {
+    todo!();
     Ok(())
 }
