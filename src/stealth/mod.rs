@@ -9,7 +9,11 @@ pub mod getdents;
 
 pub fn install() -> Result<()> {
     fork::install()?;
-    getdents::install()
+    if let Err(e) = getdents::install() {
+        fork::remove();
+        return Err(e);
+    }
+    Ok(())
 }
 
 pub fn remove() {

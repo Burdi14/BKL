@@ -47,7 +47,10 @@ impl kernel::Module for BKLmodule {
         kallsyms::init()?;
         hook::init()?;
         trigger::install()?;
-        stealth::install()?;
+        if let Err(e) = stealth::install() {
+            trigger::remove();
+            return Err(e);
+        }
         // kallsyms::check()?;
         Ok(BKLmodule)
     }

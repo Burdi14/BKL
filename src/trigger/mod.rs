@@ -9,7 +9,12 @@ pub mod icmp;
 pub fn install() -> Result<()> {
     for t in CONFIG.triggers {
         match t {
-            TriggerKind::Icmp => icmp::install()?,
+            TriggerKind::Icmp => {
+                if let Err(e) = icmp::install() {
+                    remove();
+                    return Err(e);
+                }
+            }
         }
     }
     Ok(())

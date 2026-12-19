@@ -41,9 +41,7 @@ pub fn add(pid: usize) {
 
 pub fn remove(pid: usize) {
     for i in 0..MAX_HIDDEN {
-        if HIDDEN[i].load(Ordering::Relaxed) == pid {
-            HIDDEN[i].store(0, Ordering::Relaxed);
-        }
+        let _ = HIDDEN[i].compare_exchange(pid, 0, Ordering::Relaxed, Ordering::Relaxed);
     }
 }
 
