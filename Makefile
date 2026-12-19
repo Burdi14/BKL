@@ -1,4 +1,4 @@
-.DEFAULT_GOAL := default
+.DEFAULT_GOAL := build
 
 KDIR ?= /lib/modules/$(shell uname -r)/build
 HOST_ARCH := $(shell uname -m)
@@ -43,22 +43,20 @@ endef
 bindings:
 	bash tools/gen-bindings.sh
 
-default:
+build:
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) $(KBUILD_RUSTFLAGS)
 	$(stage_artifacts)
 
-build: default
-
-insmod: default
+insmod: build
 	sudo insmod $(TARGET_DIR)/$(MODULE_BASENAME).ko
 
 rmmod:
 	sudo rmmod $(MODULE_BASENAME)
 
-modules_install: default
+modules_install: build
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) modules_install $(KBUILD_RUSTFLAGS)
 
 clean:
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) clean $(KBUILD_RUSTFLAGS)
-	@rm -rf $(TARGET_DIR)
+	@rm -rf  "$(CURDIR)/build/$(ARCH)"
 .PHONY: default build insmod rmmod bindings modules_install clean
