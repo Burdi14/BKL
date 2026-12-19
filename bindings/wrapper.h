@@ -1,6 +1,8 @@
 #include <linux/ftrace.h>
 #include <linux/kprobes.h>
 #include <linux/ptrace.h>
+#include <linux/tracepoint.h>
+#include <linux/pid.h>
 
 #include <linux/skbuff.h>
 #include <linux/ip.h>
@@ -23,3 +25,5 @@
 #include <linux/uaccess.h>
 #include <linux/fs.h>
 #include <linux/seq_file.h>
+struct module;
+extern struct module __this_module;

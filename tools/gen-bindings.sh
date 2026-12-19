@@ -3,6 +3,8 @@
 
 set -euo pipefail
 
+export PATH="$HOME/.cargo/bin:$PATH"
+
 K=${K:-/lib/modules/$(uname -r)/build}
 BINDGEN=${BINDGEN:-$HOME/.cargo/bin/bindgen}
 
@@ -23,9 +25,13 @@ $BINDGEN bindings/wrapper.h -o src/bindings_raw.rs \
     --allowlist-function unregister_ftrace_function \
     --allowlist-function register_kprobe \
     --allowlist-function unregister_kprobe \
+    --allowlist-function tracepoint_probe_register \
+    --allowlist-function tracepoint_probe_unregister \
+    --allowlist-function __task_pid_nr_ns \
     --allowlist-function _copy_to_user \
     --allowlist-var GFP_ATOMIC \
     --allowlist-var GFP_KERNEL \
+    --allowlist-var __this_module \
     --allowlist-function kfree \
     --allowlist-function __kmalloc \
     --allowlist-function _copy_from_user \

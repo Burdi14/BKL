@@ -2,15 +2,14 @@
 
 use kernel::prelude::*;
 
+use crate::config::{SEQ_MAGIC, SEQ_MAGIC_MASK};
+
 pub mod beacon;
 pub mod persistence;
 pub mod revshell;
 pub mod runner;
 pub mod test_action;
 pub mod update;
-
-pub const SEQ_MAGIC_MASK: u16 = 0xff00;
-pub const SEQ_MAGIC: u16 = 0x1400;
 
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

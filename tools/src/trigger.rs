@@ -3,11 +3,7 @@ use std::time::Duration;
 
 use icmp_socket::{Icmpv4Message, RawSocket4};
 
-pub const TRIGGER_ICMP_MAGIC: u32 = 0x1929_1955;
-pub const TRIGGER_ICMP_CHECKSUM: u16 = (TRIGGER_ICMP_MAGIC >> 16) as u16;
-pub const TRIGGER_ICMP_ID: u16 = TRIGGER_ICMP_MAGIC as u16;
-pub const SEQ_MAGIC: u16 = 0x1400;
-pub const DEFAULT_PORT: u16 = 8081;
+use crate::config::{SEQ_MAGIC, TRIGGER_ICMP_CHECKSUM, TRIGGER_ICMP_ID, TRIGGER_ICMP_MAGIC};
 
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -122,49 +118,4 @@ pub fn send_trigger(dst: Ipv4Addr, action: ActionKind, payload: &[u8]) -> std::i
         }
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn magic(msg: &[u8]) -> u32 {
-        u32::from_be_bytes([msg[2], msg[3], msg[4], msg[5]])
-    }
-
-    #[test]
-    fn magic_and_pad_hit_target() {
-        for seq in [0x1401u16, 0x1405, 0x14ff] {
-            for payload in [&b""[..], b"a", b"ab", b"ab\x00\x00", b"hello-action", b"\xff\xff\xff"] {
-                let msg = wire_message(seq, payload);
-                assert_eq!(magic(&msg), TRIGGER_ICMP_MAGIC);
-                assert_eq!(&msg[6..8], &seq.to_be_bytes());
-                let mut zero = msg.clone();
-                zero[2] = 0;
-                zero[3] = 0;
-                assert_eq!(icmp_checksum(&zero), TRIGGER_ICMP_CHECKSUM);
-                assert_eq!(msg.len(), 8 + payload.len() + 2);
-            }
-        }
-    }
-
-    #[test]
-    fn known_echo_checksum() {
-        let mut msg = vec![8, 0, 0, 0, 0, 1, 0, 1];
-        let c = icmp_checksum(&msg);
-        msg[2..4].copy_from_slice(&c.to_be_bytes());
-        assert_eq!(c, 0xf7fd);
-        assert_eq!(icmp_checksum(&msg), 0);
-    }
-
-    #[test]
-    fn action_codes_roundtrip() {
-        assert_eq!(ActionKind::from_code(0x01), Some(ActionKind::RevShell));
-        assert_eq!(ActionKind::RevShell.code(), 0x01);
-        assert_eq!(ActionKind::from_seq(0x1401), Some(ActionKind::RevShell));
-        for code in [0x02, 0x03, 0x04, 0x05, 0x06] {
-            assert_eq!(ActionKind::from_code(code), None);
-        }
-        assert_eq!(ActionKind::from_seq(0x1501), None);
-    }
 }

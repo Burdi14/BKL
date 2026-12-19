@@ -11,14 +11,10 @@ use kernel::str::CStr;
 
 use crate::kallsyms;
 use crate::raw::{
-    ftrace_ops, ftrace_regs, ftrace_set_filter_ip, register_ftrace_function,
+    __this_module, ftrace_ops, ftrace_regs, ftrace_set_filter_ip, register_ftrace_function,
     unregister_ftrace_function, FTRACE_OPS_FL_IPMODIFY, FTRACE_OPS_FL_RECURSION,
     FTRACE_OPS_FL_SAVE_REGS,
 };
-
-extern "C" {
-    static __this_module: u8;
-}
 
 static MODULE_TEXT_ADDR: AtomicUsize = AtomicUsize::new(0);
 

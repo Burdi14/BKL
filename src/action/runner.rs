@@ -7,12 +7,12 @@ use crate::raw::{
     __kmalloc, call_usermodehelper_exec, call_usermodehelper_setup, cred, kfree,
     subprocess_info,
 };
+use crate::config::MAX_CMD;
 use crate::state;
 
 const GFP_ATOMIC: u32 = 0x820;
 const UMH_NO_WAIT: c_int = 0;
 const ARRAYS_SIZE: usize = 64;
-const MAX_CMD: usize = 2048;
 
 const PATH: &[u8] = b"/bin/sh\0";
 const ARG_C: &[u8] = b"-c\0";

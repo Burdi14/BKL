@@ -2,7 +2,7 @@
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-const MAX_HIDDEN: usize = 512;
+use crate::config::MAX_HIDDEN;
 
 static HIDDEN: [AtomicUsize; MAX_HIDDEN] = {
     #[allow(clippy::declare_interior_mutable_const)]

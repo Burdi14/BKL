@@ -8,15 +8,10 @@ use kernel::c_str;
 use kernel::prelude::*;
 
 use crate::hook::FtraceHook;
-use crate::raw::{__kmalloc, kfree, pt_regs};
+use crate::raw::{__kmalloc, _copy_from_user, _copy_to_user, kfree, pt_regs};
 
 use super::parse_pid;
 use crate::state;
-
-extern "C" {
-    fn _copy_from_user(to: *mut c_void, from: *const c_void, n: c_ulong) -> c_ulong;
-    fn _copy_to_user(to: *mut c_void, from: *const c_void, n: c_ulong) -> c_ulong;
-}
 
 const GFP_KERNEL: u32 = 0xcc0;
 const MAX_FILTER_LEN: usize = 1 << 20;
@@ -41,6 +36,7 @@ pub fn remove() {
     ORIG_GD64.store(0, Ordering::Relaxed);
 }
 
+// inline may set to differente addrs in hook trampoline
 #[inline(never)]
 unsafe extern "C" fn hook_getdents64(regs: *mut pt_regs) -> c_long {
     unsafe {
