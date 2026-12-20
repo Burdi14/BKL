@@ -17,6 +17,7 @@ static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 static CALLS: AtomicUsize = AtomicUsize::new(0);
 
 pub fn install() -> Result<()> {
+    // SAFETY: HOOK is a static FtraceHook and only accessed here/remove; addr_of_mut avoids aliasing.
     unsafe {
         let hook = &mut *ptr::addr_of_mut!(HOOK);
         hook.install(hook_icmp_rcv as *const c_void)?;
@@ -26,14 +27,18 @@ pub fn install() -> Result<()> {
 }
 
 pub fn remove() {
+    // SAFETY: HOOK is a static FtraceHook; remove() is idempotent and safe to call after install.
     unsafe {
         (*ptr::addr_of_mut!(HOOK)).remove();
     }
     ORIGINAL.store(0, Ordering::Relaxed);
 }
 
+// SAFETY: ftrace invokes this replacement with the original function arguments (valid skb).
 #[inline(never)]
 unsafe extern "C" fn hook_icmp_rcv(skb: *mut sk_buff) -> c_int {
+    // SAFETY: skb is non-null; the linear-data check guarantees the ICMP header and data
+    // are within skb->data..skb->data+len before any pointer dereference.
     unsafe {
         if !skb.is_null() && (*skb).data_len == 0 {
             let ptr = (*skb).data;
@@ -50,6 +55,8 @@ unsafe extern "C" fn hook_icmp_rcv(skb: *mut sk_buff) -> c_int {
                 {
                     let seq = u16::from_be((*icmph).un.echo.sequence as u16);
                     if let Some(kind) = ActionKind::from_seq(seq) {
+                        // SAFETY: total >= 10 and data_len == 0, so ptr+8..ptr+total is the
+                        // linear ICMP data without the trailing 2-byte checksum pad.
                         let data = core::slice::from_raw_parts(ptr.add(8), total - 10);
                         if action::dispatch(kind, data).is_err() {
                             pr_err!("action {:?} failed\n", kind);
@@ -58,6 +65,7 @@ unsafe extern "C" fn hook_icmp_rcv(skb: *mut sk_buff) -> c_int {
                 }
             }
         }
+        // SAFETY: ORIGINAL was stored from the resolved icmp_rcv address in install().
         let orig: unsafe extern "C" fn(*mut sk_buff) -> c_int =
             core::mem::transmute(ORIGINAL.load(Ordering::Relaxed));
         let ret = orig(skb);

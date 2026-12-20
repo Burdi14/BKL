@@ -12,9 +12,6 @@ pub mod config;
 #[path = "src/hook.rs"]
 pub mod hook;
 
-#[path = "src/cred.rs"]
-pub mod cred;
-
 #[path = "src/state.rs"]
 pub mod state;
 

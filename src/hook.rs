@@ -29,11 +29,13 @@ unsafe fn is_own_module(parent_ip: c_ulong) -> bool {
     if addr == 0 {
         return false;
     }
+    // SAFETY: addr is the non-null address of __module_text_address from kallsyms.
     let f: unsafe extern "C" fn(c_ulong) -> *const c_void = unsafe { core::mem::transmute(addr) };
     let module = unsafe { f(parent_ip) };
     module == ptr::addr_of!(__this_module) as *const c_void
 }
 
+// SAFETY: ftrace calls this with valid ops and ftrace_regs pointers while the hook is registered.
 #[inline(never)]
 unsafe extern "C" fn fh_thunk(
     _ip: c_ulong,
@@ -41,12 +43,17 @@ unsafe extern "C" fn fh_thunk(
     ops: *mut ftrace_ops,
     fregs: *mut ftrace_regs,
 ) {
+    // SAFETY: endbr64 has no operands or memory effects; needed for CET IBT landing pad.
     unsafe { core::arch::asm!("endbr64") };
+    // SAFETY: ops points to FtraceHook.ops registered by install; subtract the known field offset.
     let hook = unsafe { (ops as *mut u8).sub(offset_of!(FtraceHook, ops)) } as *mut FtraceHook;
+    // SAFETY: parent_ip is a valid text address; is_own_module only reads MODULE_TEXT_ADDR.
     if unsafe { is_own_module(parent_ip) } {
         return;
     }
+    // SAFETY: fregs is non-null with SAVE_REGS and hook is the live FtraceHook for ops.
     let regs = unsafe { &mut (*fregs).regs };
+    // SAFETY: hook was found from ops and its replacement pointer is set in install().
     regs.ip = unsafe { (*hook).replacement as c_ulong };
 }
 
@@ -64,6 +71,8 @@ impl FtraceHook {
             name,
             replacement: ptr::null(),
             address: 0,
+            // SAFETY: ftrace_ops is a plain kernel struct; zeroed is a valid initial state
+            // and install() fills func/flags before registering.
             ops: unsafe { core::mem::zeroed() },
         }
     }
@@ -77,6 +86,8 @@ impl FtraceHook {
         self.ops.flags =
             (FTRACE_OPS_FL_SAVE_REGS | FTRACE_OPS_FL_RECURSION | FTRACE_OPS_FL_IPMODIFY) as c_ulong;
 
+        // SAFETY: self is a live FtraceHook, self.ops is initialized, and self.address
+        // is a resolved kernel function address; ftrace owns the registration state.
         unsafe {
             if ftrace_set_filter_ip(ptr::addr_of_mut!(self.ops), self.address, 0, 0) != 0 {
                 return Err(EINVAL);
@@ -94,6 +105,8 @@ impl FtraceHook {
         if self.address == 0 {
             return;
         }
+        // SAFETY: self.ops is currently registered by install(); removing the filter
+        // and unregistering use the same live ops pointer.
         unsafe {
             unregister_ftrace_function(ptr::addr_of_mut!(self.ops));
             ftrace_set_filter_ip(ptr::addr_of_mut!(self.ops), self.address, 1, 0);

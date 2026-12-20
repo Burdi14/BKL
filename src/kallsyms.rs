@@ -17,11 +17,14 @@ struct KprobeGuard(*mut kprobe);
 
 impl Drop for KprobeGuard {
     fn drop(&mut self) {
+        // SAFETY: self.0 points to the kprobe successfully registered in init().
         unsafe { unregister_kprobe(self.0) }
     }
 }
 
 pub fn init() -> Result<()> {
+    // SAFETY: kprobe is zero-initialized and filled with a static symbol_name;
+    // register/unregister are paired by KprobeGuard.
     unsafe {
         let mut kp: kprobe = core::mem::zeroed();
         kp.symbol_name = c_str!("kallsyms_lookup_name").as_char_ptr();

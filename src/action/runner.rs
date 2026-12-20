@@ -19,12 +19,14 @@ const ARG_C: &[u8] = b"-c\0";
 const ENV_HOME: &[u8] = b"HOME=/\0";
 const ENV_PATH: &[u8] = b"PATH=/sbin:/bin:/usr/sbin:/usr/bin\0";
 
+// SAFETY: called by call_usermodehelper with valid info/cred pointers; only current task reading here
 unsafe extern "C" fn on_init(_info: *mut subprocess_info, _new: *mut cred) -> c_int {
     let task = kernel::current!();
     state::add(task.pid() as usize);
     0
 }
 
+// SAFETY: cleanup is called with the valid subprocess_info created in spawn_shell.
 unsafe extern "C" fn cleanup(info: *mut subprocess_info) {
     unsafe {
         let data = (*info).data;
@@ -34,8 +36,11 @@ unsafe extern "C" fn cleanup(info: *mut subprocess_info) {
     }
 }
 
+// SAFETY: caller guarantees block has enough space at *off for bytes.
 unsafe fn put(block: *mut u8, off: &mut usize, bytes: &[u8]) -> *mut c_char {
+    // SAFETY: *off is within the kmalloc block and bytes.len() fits by spawn_shell sizing.
     let dst = unsafe { block.add(*off) };
+    // SAFETY: source slice is valid and destination is non-overlapping space inside block.
     unsafe { ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len()) };
     *off += bytes.len();
     dst as *mut c_char
@@ -48,6 +53,8 @@ pub fn spawn_shell(cmd: &[u8]) -> Result<()> {
 
     let need = ARRAYS_SIZE + PATH.len() + ARG_C.len() + ENV_HOME.len() + ENV_PATH.len() + cmd.len() + 1;
 
+    // SAFETY: need is computed to cover the pointer arrays and all strings copied below;
+    // block is freed by cleanup() or immediately on setup failure.
     unsafe {
         let block = __kmalloc(need, GFP_ATOMIC) as *mut u8;
         if block.is_null() {
