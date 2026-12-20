@@ -11,9 +11,6 @@ BKL — LKM rootkit на Rust for linux, который перехватывае
 
 Full progress: [CHANGELOG.md](CHANGELOG.md)
 
-### Demo
-
-
 ### Build & Deploy
 
 check kernel:
