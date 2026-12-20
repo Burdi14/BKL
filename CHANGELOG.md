@@ -1,5 +1,6 @@
 + done
 - todo
+
 ! tofix
 
 + резолв неэкспортируемых функций ядра через `kallsyms_lookup_name` (`src/kallsyms.rs`)
