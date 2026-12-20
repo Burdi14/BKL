@@ -1,6 +1,6 @@
+```text
 + done
 - todo
-
 ! tofix
 
 + резолв неэкспортируемых функций ядра через `kallsyms_lookup_name` (`src/kallsyms.rs`)
@@ -30,3 +30,4 @@
 ! `state`: пока нет очистки PID на `sched_process_exit` -> PID reuse скрывает чужой процесс)
 ! `FtraceHook::install`: неполный rollback при ошибке `ftrace_set_filter_ip`/`register_ftrace_function`
 ! `getdents64`: при ошибке `_copy_from_user`/`_copy_to_user` ret не фильтруется
+```
