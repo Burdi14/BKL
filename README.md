@@ -24,7 +24,7 @@ install dependencies
 sudo apt update
 sudo apt install -y linux-headers-$(uname -r) linux-lib-rust-$(uname -r) rustc
 ```
-- assert `/usr/bin/rustc` == `CONFIG_RUSTC_VERSION_TEXT`
+- assert `/usr/bin/rustc --version` == `CONFIG_RUSTC_VERSION_TEXT`
 
 
 (Optional) regenerate bindings (needs bindgen + libclang):
