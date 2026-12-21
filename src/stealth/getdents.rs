@@ -8,7 +8,8 @@ use kernel::c_str;
 use kernel::prelude::*;
 
 use crate::hook::FtraceHook;
-use crate::raw::{__kmalloc, _copy_from_user, _copy_to_user, kfree, pt_regs};
+use crate::compat::__kmalloc;
+use crate::raw::{_copy_from_user, _copy_to_user, kfree, pt_regs};
 
 use super::parse_pid;
 use crate::state;

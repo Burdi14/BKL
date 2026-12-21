@@ -10,9 +10,22 @@ RUSTUP_TOOLCHAIN ?=
 RUST_MIN_TOOLCHAIN := $(shell [ -x "$(KDIR)/scripts/min-tool-version.sh" ] && "$(KDIR)/scripts/min-tool-version.sh" rustc)
 RUST_TOOLCHAIN := $(if $(RUSTUP_TOOLCHAIN),$(RUSTUP_TOOLCHAIN),$(RUST_MIN_TOOLCHAIN))
 MODULE_RUSTFLAGS_EXTRA := -Awarnings
+
 ifneq ($(findstring /usr/src/linux-headers-,$(KDIR)),)
 MODULE_RUSTFLAGS_EXTRA += --cfg kernel_module_authors_plural
 endif
+
+KRELEASE_MAJOR := $(shell echo $(KERNEL_RELEASE) | cut -d. -f1)
+KRELEASE_MINOR := $(shell echo $(KERNEL_RELEASE) | cut -d. -f2)
+
+ifeq ($(shell [ "$(KRELEASE_MAJOR)" -gt 6 ] || { [ "$(KRELEASE_MAJOR)" -eq 6 ] && [ "$(KRELEASE_MINOR)" -ge 17 ]; } && echo y),y)
+MODULE_RUSTFLAGS_EXTRA += --cfg rfl_new_api
+endif
+
+ifneq ($(shell grep -ls "__kmalloc_noprof" "$(KDIR)/include/linux/slab.h" 2>/dev/null),)
+MODULE_RUSTFLAGS_EXTRA += --cfg kmalloc_noprof
+endif
+
 KBUILD_ENV := $(if $(RUST_TOOLCHAIN),env RUSTUP_TOOLCHAIN=$(RUST_TOOLCHAIN),env)
 KBUILD_RUSTFLAGS := $(if $(strip $(MODULE_RUSTFLAGS_EXTRA)),KRUSTFLAGS="$(MODULE_RUSTFLAGS_EXTRA)" RUSTFLAGS_MODULE="$(MODULE_RUSTFLAGS_EXTRA)",)
 MODULE_BASENAME := bkl

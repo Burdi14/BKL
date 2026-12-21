@@ -3,9 +3,9 @@ use core::ptr;
 
 use kernel::prelude::*;
 
+use crate::compat::__kmalloc;
 use crate::raw::{
-    __kmalloc, call_usermodehelper_exec, call_usermodehelper_setup, cred, kfree,
-    subprocess_info,
+    call_usermodehelper_exec, call_usermodehelper_setup, cred, kfree, subprocess_info,
 };
 use crate::config::MAX_CMD;
 use crate::state;
@@ -96,7 +96,8 @@ pub fn spawn_shell(cmd: &[u8]) -> Result<()> {
         }
         let r = call_usermodehelper_exec(info, UMH_NO_WAIT);
         if r != 0 {
-            return Err(Error::from_errno(r));
+            pr_err!("call_usermodehelper_exec = {}\n", r);
+            return Err(EINVAL);
         }
     }
     Ok(())

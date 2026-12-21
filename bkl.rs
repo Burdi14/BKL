@@ -9,6 +9,9 @@ pub mod kallsyms;
 #[path = "src/config.rs"]
 pub mod config;
 
+#[path = "src/compat.rs"]
+pub mod compat;
+
 #[path = "src/hook.rs"]
 pub mod hook;
 
@@ -27,10 +30,20 @@ pub mod stealth;
 use kernel::c_str;
 use kernel::prelude::*;
 
+#[cfg(not(rfl_new_api))]
 module! {
     type: BKLmodule,
     name: "bkl",
     author: "burdi14",
+    description: "_",
+    license: "GPL",
+}
+
+#[cfg(rfl_new_api)]
+module! {
+    type: BKLmodule,
+    name: "bkl",
+    authors: ["burdi14"],
     description: "_",
     license: "GPL",
 }

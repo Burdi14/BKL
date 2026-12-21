@@ -11,9 +11,9 @@ use kernel::str::CStr;
 
 use crate::kallsyms;
 use crate::raw::{
-    __this_module, ftrace_ops, ftrace_regs, ftrace_set_filter_ip, register_ftrace_function,
-    unregister_ftrace_function, FTRACE_OPS_FL_IPMODIFY, FTRACE_OPS_FL_RECURSION,
-    FTRACE_OPS_FL_SAVE_REGS,
+    __this_module, ftrace_ops, ftrace_regs, ftrace_set_filter_ip, pt_regs,
+    register_ftrace_function, unregister_ftrace_function, FTRACE_OPS_FL_IPMODIFY,
+    FTRACE_OPS_FL_RECURSION, FTRACE_OPS_FL_SAVE_REGS,
 };
 
 static MODULE_TEXT_ADDR: AtomicUsize = AtomicUsize::new(0);
@@ -32,7 +32,8 @@ unsafe fn is_own_module(parent_ip: c_ulong) -> bool {
     // SAFETY: addr is the non-null address of __module_text_address from kallsyms.
     let f: unsafe extern "C" fn(c_ulong) -> *const c_void = unsafe { core::mem::transmute(addr) };
     let module = unsafe { f(parent_ip) };
-    module == ptr::addr_of!(__this_module) as *const c_void
+    let this = unsafe { ptr::addr_of!(__this_module) } as *const c_void;
+    module == this
 }
 
 // SAFETY: ftrace calls this with valid ops and ftrace_regs pointers while the hook is registered.
@@ -51,8 +52,8 @@ unsafe extern "C" fn fh_thunk(
     if unsafe { is_own_module(parent_ip) } {
         return;
     }
-    // SAFETY: fregs is non-null with SAVE_REGS and hook is the live FtraceHook for ops.
-    let regs = unsafe { &mut (*fregs).regs };
+    // SAFETY: on x86 ftrace_regs starts with pt_regs and SAVE_REGS fills it.
+    let regs = unsafe { &mut *(fregs as *mut pt_regs) };
     // SAFETY: hook was found from ops and its replacement pointer is set in install().
     regs.ip = unsafe { (*hook).replacement as c_ulong };
 }

@@ -34,11 +34,12 @@ $BINDGEN bindings/wrapper.h -o src/bindings_raw.rs \
     --allowlist-var __this_module \
     --allowlist-function kfree \
     --allowlist-function __kmalloc \
+    --allowlist-function __kmalloc_noprof \
     --allowlist-function _copy_from_user \
     --allowlist-function call_usermodehelper_exec \
     --allowlist-function call_usermodehelper_setup \
     -- \
-    -nostdinc -D__KERNEL__ -DCC_USING_FENTRY -std=gnu11 \
+    -nostdinc -D__KERNEL__ -DCC_USING_FENTRY -std=gnu11 -fms-extensions \ # for 7.0 KERNEL_RELEASE
     -I$K/include -I$K/arch/x86/include \
     -I$K/arch/x86/include/generated \
     -I$K/include/generated -I$K/include/uapi \

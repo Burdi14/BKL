@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: GPL-2.0
-
 #![allow(dead_code)]
 
 pub const TRIGGER_ICMP_MAGIC: u32 = 0x1929_1955;

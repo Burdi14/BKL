@@ -27,7 +27,7 @@ pub fn init() -> Result<()> {
     // register/unregister are paired by KprobeGuard.
     unsafe {
         let mut kp: kprobe = core::mem::zeroed();
-        kp.symbol_name = c_str!("kallsyms_lookup_name").as_char_ptr();
+        kp.symbol_name = c_str!("kallsyms_lookup_name").as_char_ptr().cast();
 
         let ret = register_kprobe(&mut kp);
         if ret != 0 {
@@ -35,7 +35,7 @@ pub fn init() -> Result<()> {
                 "kallsyms: register_kprobe(kallsyms_lookup_name) = {}\n",
                 ret
             );
-            return Err(Error::from_errno(ret));
+            return Err(EINVAL);
         }
         let guard = KprobeGuard(&mut kp);
         let addr = kp.addr as usize;
@@ -53,7 +53,7 @@ pub fn resolve_sym(name: &CStr) -> Option<u64> {
     }
     let f: KallsymsLookupName = unsafe { core::mem::transmute(addr) };
 
-    let sym = unsafe { f(name.as_char_ptr()) } as u64;
+    let sym = unsafe { f(name.as_char_ptr().cast()) } as u64;
     (sym != 0).then_some(sym)
 }
 

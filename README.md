@@ -11,6 +11,19 @@ BKL — LKM rootkit на Rust for linux, который перехватывае
 
 Full progress: [CHANGELOG.md](CHANGELOG.md)
 
+### Supported kernels
+
+| ker. version | distro | status |
+|---|---|---|
+| 6.8.0-155-generic | Ubuntu 24.04 | OK [rustc 1.75.0] |
+| 6.8.0-31-generic | Ubuntu 24.04 | OK [rustc 1.75.0] |
+| 6.11.0-29-generic | Ubuntu 24.10 | OK [rustc 1.80.1] |
+| 6.11.* | Fedora 41 | OK [rustc 1.80.1] |
+| 6.12.117+deb13-amd64 | Debian 13 | (no CONFIG_RUST - use `no_rfl` branch) |
+| 6.17.0-14-generic | Ubuntu 25.10 | OK [rustc 1.82.0] |
+| 7.0.0-14-generic | Ubuntu 26.04 | OK [rustc 1.91.1] |
+| 5.x | - | (no Rust support before 6.1) |
+
 ### Build & Deploy
 
 check kernel:
@@ -88,4 +101,12 @@ eBPF:     bpf_ringbuf_output, bpf_ringbuf_reserve, bpf_ringbuf_submit,
           bpf_seq_write, bpf_seq_printf, __bpf_prog_run
 stealth:  sched_process_exit (cleanup hidden pid), /proc/<pid>, /proc/modules,
           klogctl, memory dumps (LiME)
+```
+
+### Compatibility
+
+- Build args:
+```bash
+--cfg rfl_new_api # for module! difference in KERNEL_RELEASE >= 6.17
+--cfg kmalloc_noprof # if there's __kmalloc_noprof in $(KDIR)/include/linux/slab.h 
 ```

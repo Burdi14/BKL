@@ -40,7 +40,8 @@ pub fn install() -> Result<()> {
     // SAFETY: tp is the resolved __tracepoint_sched_process_fork object and probe is our static callback.
     let ret = unsafe { tracepoint_probe_register(tp as *mut tracepoint, probe, ptr::null_mut()) };
     if ret != 0 {
-        return Err(Error::from_errno(ret));
+        pr_err!("tracepoint_probe_register = {}\n", ret);
+        return Err(EINVAL);
     }
     TP.store(tp as usize, Ordering::Relaxed);
     Ok(())
